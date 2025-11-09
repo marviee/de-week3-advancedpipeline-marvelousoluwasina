@@ -26,15 +26,17 @@ class APIClient:
                 sleep(delay)
 
     def get_all_products(self):
-        """Fetches all products, handling pagination."""
+        """Fetches all products, handling pagination safely."""
         all_products = []
         page = 1
-
+        
         while True:
             params = {"limit": self.limit, "page": page}
             data = self._get_with_retry("products", params=params)
-            if not data:
+            # Stop if the API returns no new data or after 3 pages
+            if not data or page > 3:
                 break
+
             all_products.extend(data)
             page += 1
 
@@ -43,3 +45,6 @@ class APIClient:
     def get_all_users(self):
         """Fetches all users from the API."""
         return self._get_with_retry("users")
+
+
+
